@@ -5,6 +5,7 @@
 ![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/SpeechEngine.png)
 
 > Server端设计
+
 * VpmServer持有VpmWrapper, MdSpeechWrapper, WorkThread, DataProvider. 
 * VpmWrapper返回的数据缓存到队列，应用层通过VpmClient::read()来读取处理后的数据．
 * VpmWrapper封装算法库libvpm.so的接口
@@ -24,6 +25,7 @@
 * 查看: 以日志的形式存储在mico.log，　可以logcat -v time|grep MICO.latency来过滤．
 
 > 调试
+
 * 录音数据获取
   * 通过AudioRecord录取的原始录音和通过算法处理后的唤醒数据和asr数据是不会保存文件的
   * 如果需要保存录音文件，执行命令以下命令: 
@@ -34,6 +36,7 @@
   * 录音文件会存放在/sdcard/vpm/wav/文件夹下，原始录音数据命名类似: VpmService_record_xx.wav, 每个文件固定30M音频数据, 保存最近的三个文件; 处理后的单路音频: VpmService_processed_xx.wav，每个文件大小不固定，最大10M，循环保存三个文件；保存最近的50次唤醒数据；asr 音频VpmService_asr_xx.wav，最多循环保存50个音频文件。
 
 * 查看log
+
   * 查看该模块的所有log: logcat -v time|grep Vpm
   * 如果需要详细log: #define LOG_DETAIL 1　＠include/IEventListener.h
   * log文件会保存在/sdcard/vpm/log/vpmservice.log, 文件最大5M, 满5M后重命名为vpmservice.log.bak
