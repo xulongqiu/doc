@@ -4,6 +4,7 @@
 ![..](/assets/images/SpeechEngine.png)
 ![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/SpeechEngine.png)
 
+
 > Server端设计
 
 * VpmServer持有VpmWrapper, MdSpeechWrapper, WorkThread, DataProvider. 
