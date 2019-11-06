@@ -25,7 +25,7 @@ su
 start|stop|wakeup|unwakeup|disvad|envad|diswuw|enwuw|pause|resume|asrtimeout,ms|envoip|disvoip
 ```
 * 唤醒调优
-* ASR调优
+* ASR调优　**以下日志获取方式不再支持**
 logcat -v time\|grep -E 'eventHandler\|RESULT\_ASR\|NLP\_SPEAK'
 ```
 08-22 18:53:10.163 V/VrManager::main( 2641): eventHandler: msg(0)=VRMANAGER_MSG_WAKEUP
@@ -161,7 +161,17 @@ killall MiVpmService
 > 可能出现的问题
 
 * 无法唤醒
-* ps -A|grep MiV 来查看进程是否起来
-* 如果没有起来, 通过logcat -v time 来查看crash日志;
-* 如果已经起来了, 通过logcat -v time|grep Vpm, 同时killall MiVpmService 重启service,
-查看初始化的时候是否出错.
+  * 集成阶段: 
+    * 一般是由于初始化出错导致的
+    * ps -A|grep MiV 来查看进程是否起来, 如果没有起来, 通过logcat -v time 来查看crash日志;
+    * 如果已经起来了, 通过logcat -v time|grep Vpm, 同时killall MiVpmService 重启service,查看初始化的时候是否出错.
+
+  * 测试同学发现问题:
+    * 先检测是否有MiVpmService进程，然后top -H　查看看各个线程cpu占用是否正常，如果占用非常低，基本是vpmservice没有start, start动作是MicoLauncher:SpeechManager.java 触发的;
+    * ```logcat -v time|grep Vpm```然后唤醒，查看是否有日志输出,　如果没有，grep mClients /sdcard/vpm/log/vpmservice.log看看当前client是否为0,当client为０的时候会stop VpmService.
+    * 如果mClients不为0, touch /sdcard/vpm/vpm.debug，打开音频文件保存功能，查看保存的录音是否正常，接下来谁的问题谁分析;
+    * 如果vpm有日志输出，logcat -v time|grep MICO.speech 查看MicoLauncher是否收到了事件
+    * MicoLauncher收到事件后会放到一个Handler里，如果Handler处理的任务有阻塞，会因为事件得不到响应，从而导致唤醒不了．
+* 很大声音才能唤醒
+  * 要考虑是aec回声消除不干净造成，这种问题先确保录音原始相位是正确的，即参考信号要超前于mic信号，一般超前2-5ms, 如果出现了参考信号滞后于麦克信号，audiohal出来问题;
+  * 如果参考信号和mic信号相位正确, 找算法解决．
