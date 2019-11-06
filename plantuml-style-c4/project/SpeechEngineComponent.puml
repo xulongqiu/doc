@@ -1,0 +1,54 @@
+@startuml SpeechEngie
+!include c4_component.puml
+
+title <size:20> Diagram of Speech Engine System</size>
+
+Container_Boundary(launcher, "Launcher") {
+    Container(speechManager, "Speech Manager", "Handler", "handle speech event;\nmanage speech work mode;\ndirver mi brain sdk")
+    System_Ext(mibrainSdk, "MiBrain SDK", "communication with mi brain")
+    System_Ext(skillManager, "Skill Manager", "manage all the skills")
+    Container_Boundary(vpmClient, "Vpm Clinet") {
+        Component(audioCache, "Audio Cache", "Queue|ShareMemory", "audio[wakeup|asr|voip]")
+        'Component(voipReader, "Voip Reader", "Thread", "Loop voip queue and send audio to receiver")
+        Component(clientApi, "IPC", "Binder", "Communication with Vpm Server")
+        'Rel(voipReader, audioCache, "read")
+        Rel_R(clientApi, audioCache, "write")
+    }
+    Rel_L(speechManager, skillManager, "API")
+    Rel_(speechManager, mibrainSdk, "API", "<-RIGHT->")
+    Rel_(speechManager, clientApi, "JNI", "<-DOWN->")
+    Rel_Back(speechManager, audioCache, "JNI[read]")
+}
+
+Container_Boundary(vpmServer, "Vpm Server") {
+    Component(audioProvider, "Audio Provider", "Object", "RecordTrack or File")
+    Component(audioReader, "Audio Reader", "Thread", "Read audio data from Audio Provider, send to Vpm Wrapper & MdSpeech Wrapper")
+    Component(eventWork, "Event Worker", "Thread", "event manager")
+    Container_Boundary(localWakeup, "Local Wakeup") {
+        Component(vpmWrapper, "Vpm", "Wrapper")
+        System_Ext(libvpm, "libvpm.so")
+        Rel_L(vpmWrapper, libvpm, "impl")
+    }
+    Container_Boundary(mdspeech, "Multi-Device Waekup") {
+        Component(mdSpeechWrapper, "MdSpeech", "Wrapper")
+        System_Ext(libmdspeech, "libmdspeech.so")
+        Rel_R(mdSpeechWrapper, libmdspeech, "impl")
+    }
+    Component(debug, "Debug Module", "Object", "logger & file save")
+    Component(serverApi, "IPC", "Binder", "communication with Vpm Client")
+    Rel_(audioReader, audioProvider, "read", "<-RIGHT-")
+    Rel_Up(audioReader, vpmWrapper, "send")
+    Rel_Up(audioReader, mdSpeechWrapper, "send")
+    Rel_L(audioReader, debug, "write")
+    Rel(serverApi, vpmWrapper, "set")
+    Rel(serverApi, mdSpeechWrapper, "set")
+    Rel_Up(vpmWrapper, eventWork, "enqueue")
+    Rel_Up(mdSpeechWrapper, eventWork, "enqueue")
+    Rel_Left(eventWork, serverApi, "dequeue")
+
+}
+
+Rel_(clientApi, serverApi, "Binder", "<-DOWN->")
+'Rel(serverApi, clientApi, "notify")
+@enduml
+

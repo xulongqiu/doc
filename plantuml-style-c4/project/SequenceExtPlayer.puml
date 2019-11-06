@@ -1,0 +1,83 @@
+@startuml playstateschange
+
+actor User
+
+participant SpeechManager
+participant WeatherSkill
+participant AudioManager
+participant ExtPlayer
+
+User -> ExtPlayer: click video item, start playing
+ExtPlayer -> AudioManager: reqeustAudioFocus(AUDIOFOCUS_GAIN)
+activate ExtPlayer
+note right
+States::playing
+end note
+
+== wakeup & query weather ==
+
+User -> SpeechManager:xiaoaitongxue
+SpeechManager -> AudioManager: requestAudioFocus\n(AUDIOFOCUS_GAIN_TRANSIENT)
+AudioManager -> ExtPlayer: AUDIOFOCUS_LOSS_TRANSIENT
+deactivate ExtPlayer
+note right ExtPlayer
+States::autoPause
+end note
+activate SpeechManager
+note right SpeechManager
+asr/nlp/tts
+end note
+User -> SpeechManager: what's the \nweather today?
+
+SpeechManager -> WeatherSkill
+activate WeatherSkill
+note right WeatherSkill
+show weather/playing tts
+end note
+
+SpeechManager -> AudioManager:abandonAudioFocus
+deactivate WeatherSkill
+deactivate SpeechManager
+
+AudioManager -> ExtPlayer: AUDIOFOCUS_GAIN
+note right ExtPlayer
+States::playing
+end note
+activate ExtPlayer
+
+== wakeup & pause playing ==
+
+User -> SpeechManager:xiaoaitongxue
+SpeechManager -> AudioManager: requestAudioFocus\n(AUDIOFOCUS_GAIN_TRANSIENT)
+AudioManager -> ExtPlayer: AUDIOFOCUS_LOSS_TRANSIENT
+deactivate ExtPlayer
+note right ExtPlayer
+States::autoPause
+end note
+activate SpeechManager
+note right SpeechManager
+asr/nlp
+end note
+User -> SpeechManager:pause
+SpeechManager -> ExtPlayer: call pause api
+note right ExtPlayer
+States::manualPause
+end note
+SpeechManager->AudioManager: abandonAudioFocus
+deactivate SpeechManager
+
+== User play music ==
+User -> Music **: click music item
+Music -> AudioManager: reqeustAudioFocus\n(AUDIOFOCUS_GAIN)
+AudioManager -> ExtPlayer: AUDIOFOCUS_LOSS
+activate Music
+
+note right Music
+Music ....
+end note
+note left ExtPlayer
+after 15 minutes, ExtPlayer exit
+end note
+
+@enduml
+
