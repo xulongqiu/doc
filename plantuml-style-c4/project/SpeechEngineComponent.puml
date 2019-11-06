@@ -1,4 +1,4 @@
-@startuml SpeechEngie
+@startuml SpeechEngine
 !include c4_component.puml
 
 title <size:20> Diagram of Speech Engine System</size>

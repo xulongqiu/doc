@@ -26,6 +26,7 @@
 > ExtPlayer播放状态切换
 1. ExtPlayer的播放状态是有可能从autoPause转换到manualPause的，比如唤醒后语音下发暂停命令，就会从autoPause转换到manualPause．这个时候即使再收到AUDIOFOCUS_GAIN也不应该继续播放，也就是ExtPlayer需要维护是autoPause还是manualPause的状态．
 ![..](/assets/images/playstateschange.png)
+![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/tree/master/markdown/assets/images/playstateschange.png)
 
 
 
