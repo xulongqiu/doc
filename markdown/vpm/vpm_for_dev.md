@@ -37,7 +37,7 @@ vendor/mi/frameworks/av/vpm/
 │   │   └── mi_x08a　　　
 │   │       ├── current #暂时没有区分current还是stable,总是使用current
 │   │       └── stable
-│   ├── libmdspeech  #这个是编译是从current或者stable文件夹下拷贝出来的
+│   ├── libmdspeech  #这个是编译是从current或者stable文件夹下拷贝出来的，就近唤醒的库文件
 │   └── libvpm　　　　#这个是编译是从current或者stable文件夹下拷贝出来的
 ├── src　　　　　　# 源码目录
 │   └── cJSON
@@ -47,11 +47,12 @@ vendor/mi/frameworks/av/vpm/
 
 ```
 * 如果同一个项目有多家算法提供商，具体参考文件目录，举一反三．
+* 使用本git仓库projs/vpm_sdk/doc/libvpm_lx04.sh更新库和配置文件
 
 > 代码格式化:
 * 基本命名规则: 类名称为首字符大写驼峰命名，类函数名为首字符小写的驼峰命名，类成员变量m开头的驼峰命名, c函数全小写加下划线命名，临时变量全小写加下划线命名．
 * 格式化: 使用astyle格式化代码．
-  * 如果使用vim,建议将doc下.vimastyle文件添加到.vimrc文件, shitf + f格式化代码;
+  * 如果使用vim,建议将本git仓库下projs/vpm_sdk/doc/.vimastyle文件添加到.vimrc文件, shitf + f格式化代码;
   * 如果使用其他编辑器，建议安装astyle插件，格式化设置参考.vimastyle文件内容
 
 > 生成目标
