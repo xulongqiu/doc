@@ -91,12 +91,12 @@ asr数据长度不定，就有了分包回传数据的需要
 * 四麦克
 
   ![四麦克](/assets/images/vpm_sdk_4mic.png)
-  ![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/tree/master/markdown/assets/images/vpm_sdk_4mic.png)
+  ![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/vpm_sdk_4mic.png)
 
 * 二麦克
 
   ![四麦克](/assets/images/vpm_sdk_2mic.png)
-  ![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/tree/master/markdown/assets/images/vpm_sdk_2mic.png)
+  ![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/vpm_sdk_2mic.png)
 
 **多通道数据组织方式**  
 ref|ch1|ch2|...|chn|ref|ch1|ch2|...|chn|ref|ch1|ch2|...|chn
