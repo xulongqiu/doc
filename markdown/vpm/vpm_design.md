@@ -2,7 +2,7 @@
 
 > Android 音箱产品的语音交互包括录音，前端算法，就近唤醒，大脑交互，技能分发等模块．整体架构为c-s结构，采用binder IPC. 其中录音，前端算法，就近唤醒集成到server端MiVpmService，大脑交互和技能分发作为client端集成到MicoLauncher.
 ![..](/assets/images/SpeechEngine.png)
-![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/tree/master/markdown/assets/images/SpeechEngine.png)
+![..](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/SpeechEngine.png)
 
 > Server端设计
 * VpmServer持有VpmWrapper, MdSpeechWrapper, WorkThread, DataProvider. 
