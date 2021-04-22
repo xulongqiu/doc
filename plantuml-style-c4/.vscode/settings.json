@@ -1,5 +1,9 @@
 // 将设置放入此文件中以覆盖默认设置
 {       
     "plantuml.diagramsRoot": "./",
-    "plantuml.exportOutDir": "./dist",      
+    "plantuml.exportOutDir": "./dist",
+    "plantuml.commandArgs": [
+        "-DPLANTUML_LIMIT_SIZE=81920"
+    ],
+     
 }

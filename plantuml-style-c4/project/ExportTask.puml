@@ -1,0 +1,186 @@
+@startuml
+
+'!include skinparam.puml
+hide footbox
+skinparam {
+    ' defaultFontName Abyssinica SIL
+    Shadowing false  
+    backgroundColor white
+    NoteFontColor #OrangeRed
+    NoteFontSize 16
+    NoteTextAlignment left
+    NoteBackgroundColor WhiteSmoke
+    NoteColor transparent
+    NoteBorderThickness 0
+    NoteBorderColor transparent
+    NoteBorderThickness 0
+    NoteShadowing false
+    ParticipantPadding 0
+    BoxPadding 20
+    dpi 96
+ 
+    ClassBackgroundColor transparent
+    ClassHeaderBackgroundColor lightgreen
+    ClassStereotypeFontColor transparent
+ 
+    SequenceBoxBordercolor sienna
+    SequenceBoxFontSize 48
+    SequenceBoxFontColor Black
+    SequenceBoxBackgroundColor WhiteSmoke
+    SequenceLifeLineBackgroundColor WhiteSmoke
+    SequenceMessageAlignment center
+    'SequenceGroupHeaderFontColor White
+    'SequenceGroupHeaderFontSize 20
+    'SequenceGroupBackgroundColor DarkOliveGreen
+    SequenceGroupBodyBackgroundColor transparent
+    'SequenceGroupBorderThickness 4
+    'SequenceGroupBorderColor DarkOliveGreen
+    ' transparent
+    sequence {
+        ParticipantBackgroundColor WhiteSmoke
+        ParticipantBorderColor Gray
+        ParticipantFontStyle Bold
+        ParticipantFontSize 12
+        ParticipantPadding 0
+ 
+        LifeLineBorderColor DimGray
+        ArrowColor Black
+        ArrowThickness 0.8
+        ColorArrowSeparationSpace 30
+    }
+}
+
+
+box ExportTask
+participant ExportThreadMain
+participant VideoFrameQueue
+participant EncodeVideoThreadMain
+
+'participant EglObject
+participant ProjectRenderer
+participant VideoEncoder
+
+participant AudioPacketQueue
+participant EncodedPakcketQueue
+participant WritePacketThreadMain
+participant ExportThreadPreprocessAudio
+endbox
+
+
+box DecodeService
+participant MTVD
+participant TAD
+participant SADS
+endbox
+
+activate ExportThreadMain
+
+ExportThreadMain->ExportThreadMain: LoadProjectInternal
+activate ExportThreadMain
+deactivate ExportThreadMain
+' note over ExportThreadMain:<color blue><font size=12>**KGPU?AE2?**</font></color>
+
+group Transcode
+    ExportThreadMain->MTVD: SetDecodeConfig
+    ExportThreadMain->MTVD: start
+    activate MTVD
+
+    ' audio preprocess
+    ExportThreadMain -> TAD: start
+    activate TAD
+    create ExportThreadPreprocessAudio
+    ExportThreadMain --> ExportThreadPreprocessAudio:std::thread
+    deactivate ExportThreadMain
+    activate ExportThreadPreprocessAudio
+    loop !ShouldStopExport
+        ExportThreadPreprocessAudio -> TAD: GetAudio(frame)
+        ExportThreadPreprocessAudio -> ExportThreadPreprocessAudio: av_frame_make_writable(frame)
+        activate ExportThreadPreprocessAudio
+        deactivate ExportThreadPreprocessAudio
+        ExportThreadPreprocessAudio -> ExportThreadPreprocessAudio: avcodec_encode_audio2(pkt, got_pkt)
+        activate ExportThreadPreprocessAudio
+        deactivate ExportThreadPreprocessAudio
+        ExportThreadPreprocessAudio -> AudioPacketQueue: PushBack
+        activate AudioPacketQueue
+        deactivate ExportThreadPreprocessAudio
+        deactivate ExportThreadPreprocessAudio
+    end
+    
+    ' Parse intermediate fmp4 file and calculate audio & video durations
+    activate ExportThreadMain
+    create ProjectRenderer
+    ExportThreadMain --> ProjectRenderer: new ProjectRenderer 
+    ExportThreadMain -> ProjectRenderer: setParams
+    deactivate ExportThreadMain
+    
+    loop segments
+        loop !ShouldStopExport
+            group ExportOneFrame
+                note over ExportThreadMain: waitRenderFrameFromMTVD
+                ExportThreadMain -> MTVD: GetRenderFrameAtPtsOrBlock
+                activate ExportThreadMain
+                opt on_first_frame_decoded_called
+                    group OnFirstFrameDecoded
+                        'create EglObject
+                        'ExportThreadMain --> EglObject: new EglObject
+                        'activate EglObject
+                        create VideoEncoder
+                        ExportThreadMain --> VideoEncoder: new VideoEncoder
+                        ExportThreadMain -> VideoEncoder: setparams
+                        create WritePacketThreadMain
+                        ExportThreadMain-->WritePacketThreadMain: std::thread
+                        note over WritePacketThreadMain: waitAvPacket
+                        create EncodeVideoThreadMain
+                        ExportThreadMain --> EncodeVideoThreadMain: std::thread, encoder_context
+                        note over EncodeVideoThreadMain: wait ExportAVFrame
+                    end
+                end
+                group ExportOneFrameRender: in: DecodedFramesUnit
+                    ExportThreadMain -> SADS : GetRenderingSubAssets
+                    ExportThreadMain -> ProjectRenderer: render(DecodedFramesUnit, SubAssets)
+                    activate ProjectRenderer
+                    deactivate ProjectRenderer
+                    ExportThreadMain -> VideoFrameQueue: PushBack(ExportAVFrame)
+                    activate VideoFrameQueue
+                    deactivate ExportThreadMain
+                end
+                VideoFrameQueue --> EncodeVideoThreadMain: PopFront
+                deactivate VideoFrameQueue
+                activate EncodeVideoThreadMain
+                EncodeVideoThreadMain -> VideoEncoder: Encode(ExportAVFrame)
+                activate VideoEncoder
+                deactivate VideoEncoder
+                EncodeVideoThreadMain -> EncodedPakcketQueue: PushBack(AvPacket, video)                
+                deactivate EncodeVideoThreadMain
+                activate EncodedPakcketQueue
+                EncodedPakcketQueue --> WritePacketThreadMain: PopFront
+                deactivate EncodedPakcketQueue
+                activate WritePacketThreadMain
+                WritePacketThreadMain -> WritePacketThreadMain: WriteFile
+                activate WritePacketThreadMain
+                deactivate WritePacketThreadMain
+                deactivate WritePacketThreadMain
+            end
+        end
+        loop !ShouldStopExport
+            activate ExportThreadMain
+            ExportThreadMain -> AudioPacketQueue: pop_front
+            deactivate AudioPacketQueue
+            ExportThreadMain -> EncodedPakcketQueue: PushBack(AvPacket, audio) 
+            deactivate ExportThreadMain
+            activate EncodedPakcketQueue
+            EncodedPakcketQueue --> WritePacketThreadMain: PopFront
+            deactivate EncodedPakcketQueue
+            activate WritePacketThreadMain
+            WritePacketThreadMain -> WritePacketThreadMain: WriteFile
+            activate WritePacketThreadMain
+            deactivate WritePacketThreadMain
+            deactivate WritePacketThreadMain
+        end
+    end
+
+end
+
+
+
+@enduml
