@@ -1,0 +1,163 @@
+@startuml ClassPreviewPlayer
+
+'!includeurl https://raw.githubusercontent.com/xuanye/plantuml-style-c4/master/core.puml
+'!includeurl https://raw.githubusercontent.com/xuanye/plantuml-style-c4/master/class-diagram-helper.puml
+
+'RED_ARROW
+
+class EditSDK2Activity {
+    - mSession: VideoEditSession 
+    - mPlayer: PreviewPlayer
+    - mPreviewView: DemoPreviewTextureView 
+    # onCreate()
+
+}
+
+class VideoEditSession {
+    - mNativeWrapperAddress: long
+    - mPreviewPlayerMap
+    - mExportTaskMap
+    - mThumbGenMap
+    - mIntellCoverSelectorMap
+
+    + createPreviewPlayer()
+    + createExportTask()
+    + createThumbnailGenerator()
+    + createIntellCoverSelector()
+    + setProject()
+}
+EditSDK2Activity *--> VideoEditSession
+
+class DemoPreviewTextureView {
+    + onTouchEvent(MotionEvent event): void
+}
+
+class TextureView {
+}
+
+interface TextureView::SurfaceTextureListener {
+
+}
+
+class PreviewTextureView {
+    - mDelegate: PreviewSurfaceTextureDelegate 
+    + onPause(): void
+    + onResume(): void
+    + requestRenderUpdate(): void
+    + onAttachedToWindow(): void
+    + onDetachedFromWindow(): void
+    + getPlayer(): PreviewPlayer
+    + setPreviewPlayer(PreviewPlayer player): void
+}
+
+interface IPreviewTexture {
+    onPause(): void
+    onResume(): void
+    requestRenderUpdate(): void
+    onAttachedToWindow(): void
+    onDetachedFromWindow(): void
+    getPlayer(): PreviewPlayer
+    setPreviewPlayer(PreviewPlayer player): void
+}
+
+class PreviewSurfaceTextureDelegate {
+    - mPlayer: PreviewPlayer
+    - mPreviewGLManager: PreviewGLManager
+    - mRender: PreviewGLRender
+    + setTextureView(TextureView view): void
+}
+
+class PreviewGLManager {
+    - mTextureView: TextureView
+    - mSurfaceTexture: SurfaceTexture
+    - mRender: Render
+    - mGLThread: GLThread
+    + setTextureView(TextureView): void
+    + setRender(Render): void
+    + onSurfaceTextureAvailable(SurfaceTexture, int, int)
+}
+
+class PreviewGLContext {
+    - egl: EGL10 
+    - eglDisplay: EGLDisplay
+    - eglConfig: EGLConfig 
+    - eglContext: EGLContext 
+    - eglSurface: EGLSurface 
+    - offSurface: EGLSurface 
+    - gl: GL
+
+    + getGL(): GL
+    + getEGL(): EGL10
+    + getDisplay(): EGLDisplay
+    + getEGLConfig(): EGLConfig
+    + getEGLContext(): EGLContext
+    + getEGLSurface(): eglSurface
+    + init(EGLContext): void
+    + makeCurrent(): boolean
+    + makeSurface(): void
+    + swapBuffer(): void
+}
+
+interface PreviewGLManager::Render {
+    sharedContext(): EGLContext
+    onDrawFrame(): void
+    onGLContextDestroyed(): void
+
+}
+
+class PreviewGLManager::GLThread {
+    - mGLContext: PreviewGLContext
+    - guardedRun()
+}
+
+PreviewGLManager::GLThread *--> PreviewGLContext
+
+class PreviewGLRender {
+    + sharedContext(): EGLContext
+    + onDrawFrame(): void
+    + onGLContextCreated(PreivewGLContext): void
+    - setPreviewPlayerEGLContext(PreviewGLContext): void
+    + onGLContextDestroyed(): void
+}
+
+PreviewGLRender ..|> PreviewGLManager::Render
+
+PreviewSurfaceTextureDelegate *--> PreviewGLManager
+PreviewSurfaceTextureDelegate *--> PreviewGLRender
+PreviewGLManager ..|> TextureView::SurfaceTextureListener
+PreviewGLManager *--> PreviewGLManager::GLThread
+
+EditSDK2Activity *--> DemoPreviewTextureView
+DemoPreviewTextureView --|> PreviewTextureView
+PreviewTextureView *--> PreviewSurfaceTextureDelegate
+PreviewTextureView ..|> IPreviewTexture
+PreviewTextureView --|> TextureView
+PreviewSurfaceTextureDelegate ..|> IPreviewTexture
+
+class PreviewPlayer {
+    - mNativePlayerAddress: long
+    - mProject: VideoEditProject
+    - mPreviewEventListener: PreviewEventListener 
+    - mPreviewOption: EditorSdk2.PreviewOption
+    - mAnimatedRender: EditorSdk2AnimatedRenderer
+
+    + play(): void
+    + pause(): void
+    + seek(): void
+    + setLoop(): void
+    + onDrawFrame(): void
+    + onAttachedWindow(): void
+    + onDetachedWindow(): void
+    + onSetEGLContext(): void
+   
+    + onStartAnimatedRender()
+    + onStopAnimatedRender()
+    + onNativeExternalFilterRequest(): void
+    + onNativeRequestOutputConfig(): void
+    + onNativeRequestBuffer(int): ByteBuffer
+    + onNativeSetBuffer(ByteBuffer): void
+}
+
+EditSDK2Activity *--> PreviewPlayer
+
+@enduml

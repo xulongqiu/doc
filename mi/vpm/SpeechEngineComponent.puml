@@ -1,5 +1,5 @@
 @startuml SpeechEngine
-!include c4_component.puml
+!include ../../plantuml-style-c4/c4_component.puml
 
 title <size:20> Diagram of Speech Engine System</size>
 
