@@ -1,0 +1,55 @@
+@startuml FlowMemoryKit
+
+start
+
+:gifWorkboxModule::
+    KSWorkboxCategoryController::
+        functionView
+        workboxFunctionViewModel
+        didSelectItemAtIndexPath;
+:gifWorkboxModule::
+    KSMultiAssetPickDelegateDefaultHandler::
+        didSelectAICutWithPHAssets
+        KSMediaAICutLoadingViewModel.startBuilding;
+:gifVideoProcessModule::
+    KSMediaAICutLoadingViewController::
+        initWithViewMode;
+:gifVideoProcessModule::
+    KSMediaAICutLoadingViewModel::
+        startBuilding::
+            self.projectBuild=KSMediaAICutProjectBuilder.initWithEditingMedia
+            self.projectBuild.startBuildingProject;
+
+:gifvideoProcessModule::
+    KSMediaAICutProjectBuilder::
+        startBuildingProject:
+            更新metaData
+            下载ycnn模型
+            下载声音识别模型
+            算法: startMemoryKitTask
+                self.smartCliptask = KSESmartClipTask.initWithParams
+                    self.smartCliptask.start
+                self.memoryKitTask = BFTaskCompletionSource.taskCompletionSource
+                    self.memoryKitTask.waitUntilFinished;
+:KSMemoryKit::
+    KSESmartClipTask::
+        start:
+            startVoiceDetect
+            KVESmartEditTaskBuilder builder = KSEVisionEngine.createSmartEditTaskBuilder
+                decoder = KSEVisionEngineDecoderImpl.new
+                builder.setDecoder(decoder)
+            self.task = builder.build
+                self.task.run;
+:VisionEngine::
+    KVESmartEditTaskBuilder::
+        build:
+            KVESmartEditTask.initWithDecoder:
+                self.task = kve::SmartEditTask()
+        run:
+            self.task.run;
+
+
+
+stop
+
+@enduml

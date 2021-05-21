@@ -1,0 +1,47 @@
+@startuml  FLowExportTask
+
+start
+
+
+: NativeExportTask |
+: Run;
+note right
+video_frame_encode_queue_.Clear();
+video_frame_encode_queue_.Open();
+encoded_packet_queue_.Clear();
+encoded_packet_queue_.Open();
+audio_packet_queue_.clear();
+video_pts_list_.clear();
+====
+创建ExportThreadMain
+end note
+fork
+    : LoadProjectInternal |
+    : export_settings;
+    if (should_transcode) then (yes)
+        : Transcode |
+    else (no)
+        : goto end;
+        detach
+    endif
+
+end fork
+stop
+
+start 
+
+: LoadProject;
+: kwai_photo_movie_check;
+: track_assets 解析;
+: audio_assets 解析;
+: sub_assets 解析;
+: animated_sub_assets 解析;
+: color_fileter 解析;
+: beauty_fileter解析;
+: visual_effects check;
+: time_effects check \n 倍速，loop 次数;
+: delete ranges 处理;
+: transition 转场处理;
+stop
+
+@enduml

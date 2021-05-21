@@ -1,0 +1,101 @@
+@startuml ClassExport_iOT
+
+interface KSDSemiautomaticTestHttpClientDelegate {
+    
+}
+
+interface KSEExportTaskDelegate {
+
+}
+
+interface KSEExportTask {
+
+}
+
+class KSDSemiautomaticTestViewController {
+    - httpClient: KSDSemiautomaticTestHttpClient
+    - exportTask: KSEExportTaskImpl
+    - session: KSEVideoEditorSession
+    + viewDidLoad() : void
+    + setRequestConfigInfo() : void
+    + processData() : void
+    + unzipAndExport() : void
+    + uploadVideoFile() : void
+    + uploadFinished() : void
+    + finishTasks() : void
+    + deleteFile() : void
+}
+
+class KSDSemiautomaticTestHttpClient {
+    - delegate: KSDSemiautomaticTestHttpClientDelegate
+    + requestConfig() : void
+    + addTaskItem() : void
+    + downloadZipFile() : void
+    + addCaseItem() : void
+    + uploadVideoFile() : void
+    
+}
+
+class KSEVideoEditorSession {
+    - exportTasks: NSPointerArray
+    - previewPlayers: NSPointerArray
+    - createThumbnailGenerators: NSPointerArray
+    - intelligentCoverSelectors: NSPointerArray
+    - project: KSEVideoEditorProject
+    - _nativeSession: VideoEditSession
+
+    + initWithProject() : instancetype
+    + initInterval(): void
+
+    + createPreviewPlayer(): KSEPreviewPlayer
+    + createThumbnailGeneratorWithTimeInternal(): KSEThumbnailGenerator
+    + createExportTaskWithOutputPath(): KSEExportTask
+}
+
+class KSEExportTaskImpl {
+    - delegate: KSEExportTaskDelegate
+    - psnr: double
+    - mp4FilePath: NSString
+    - session: KSEVideoEditorSession
+    - project: KSEVideoEditorProject
+    - exportOptions: KSEExportOptions
+    - _nativeExportTask: NativeExportTask
+
+    + initWithProject() : instancetype
+    + initWithProjectAndSession(): instancetype
+    + applicationWillEnterBackGround(): void
+    + applicationDidBecomeActive(): void
+    + run() : void
+    + cancel(): void
+    - registerOnNativeEventCallback() : void
+    - onNativeEvent(): void
+}
+KSEExportTaskImpl ..|> KSEExportTask
+
+KSDSemiautomaticTestViewController ..|> KSEExportTaskDelegate
+KSDSemiautomaticTestViewController ..|> KSDSemiautomaticTestHttpClientDelegate
+KSDSemiautomaticTestViewController *--> KSDSemiautomaticTestHttpClient
+KSDSemiautomaticTestViewController *--> KSEExportTaskImpl
+KSDSemiautomaticTestViewController *--> KSEVideoEditorSession
+
+class ExportTaskQueue {
+    - impl_: unique_ptr<ExportQueueImpl>
+    - current_default_instance: shared_ptr<ExportTaskQueue>
+    + default_instance(): shared_ptr<ExportTaskQueue>
+    + AddExportTask(): void
+    + RemoveExprtTaskById() : void
+    + run() : void
+}
+
+class ExportTaskQueueImpl {
+    - mutex_: mutex
+    - export_task_queue_: map<uint64, weak_ptr<NativeExportTask>>
+    + AddExportTask(): void
+    + RemoveExprtTaskById() : void
+    + run() : void
+    - RunInternal() : void
+}
+
+ExportTaskQueue *--> ExportTaskQueueImpl
+
+@enduml
