@@ -1,0 +1,49 @@
+@startuml FlowEditAndroid
+
+start
+
+: CameraActivity::
+    StandardCameraFragment::
+        preInflate->buildControllers:
+           RecordPModuleRegister.ALBUM; 
+: AlbulmController::
+    mAlbumDuplicatedClickFilter:
+        openAlbum -> start RecordAlbumActivity;
+
+: RecordAlbumActivity::AlbulmActivityV2::
+    mAlbumFragment.onClickNextStep;
+
+: AlbumFragment::onClickNextStep:
+    mViewModel?.clickNextStep-> importVideoHandler.exportVideoIfNeed(mMediasHandler.process);
+: AlbumAssetViewModel::clickNextStep::
+   mMediasHandler.process();
+: SelectedMediasHandler::process::
+    PluginManager.get(EditInternalPlugin.class).gotoEditVideo;
+: EditInternalPluginImpl::gotoEditVideo::
+    MixEditHandler->process::
+        execute - > onPostExecute:
+            startActivityForResult();
+
+: EditorActivity::
+    onCreate->init->initTabs->switchToVideoPreview::
+        new VideoEditPreviewV3Fragment();
+: VideoEditPreviewV3Fragment::
+    onViewCreated -> loadWorkspace -> onWorkspaceLoaded::
+        mEditorManager = new EditorManager(mEditorActivityViewModel.getEditorPModuleRegister());
+
+: EditorPModuleRegister::
+    init::
+        new PModuleRegisterDelegate:
+            mRegister.register("Clip_V2", new ClipV2EditorFactory());
+
+: ClipV2EditorFactory::newInstance::
+    new ClipV2Editor();
+: ClipV2Editor::onStart::
+    ClipFragmentV2::
+        onCreateView::
+            R.layout.fragment_editor_crop_v3;
+
+
+end
+
+@enduml

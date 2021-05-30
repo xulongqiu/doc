@@ -1,0 +1,30 @@
+@startuml FlowMemoryKitAndroid
+
+start
+
+: CameraActivity::newFragment::
+    CameraTabHelper.newFragment(key);
+
+: CameraTabHelper::initTabs::
+    newFragment::
+        resItem.newFragment();
+: CameraTab::newFragment::
+    PluginManager.get(ToolBoxPostPlugin.class).newPostToolBoxFragmentInstance;
+
+: ToolBoxPostPluginImpl::ToolBoxPostPlugin::
+    PostToolBoxFragment.newInstance;
+: PostToolBoxFragment::createPresenter::
+    PostToolBoxHeaderPresenter;
+
+: PostToolBoxHeaderPresenter::
+    onBind::
+        mFilmingButton.setOnClickListener { clickFilter.onClick(it) }
+        refreshHeaderConfig->updateHeaderButtons::
+            mFilmingButton;
+: PostToolBoxHeaderPresenter::clickFilter = object : DuplicatedClickFilter():: 
+    mFilmingButton.id -> startAlbumActivityV2FromToolbox();
+
+
+end
+
+@enduml
