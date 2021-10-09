@@ -18,10 +18,11 @@ start
 
 : PostToolBoxHeaderPresenter::
     onBind::
-        mFilmingButton.setOnClickListener { clickFilter.onClick(it) }
+        mFilmingButton.setOnClickListener { clickFilter.onClick(it) }::
         refreshHeaderConfig->updateHeaderButtons::
             mFilmingButton;
-: PostToolBoxHeaderPresenter::clickFilter = object : DuplicatedClickFilter():: 
+
+: PostToolBoxHeaderPresenter::clickFilter = object : DuplicatedClickFilter()::
     mFilmingButton.id -> startAlbumActivityV2FromToolbox();
 
 

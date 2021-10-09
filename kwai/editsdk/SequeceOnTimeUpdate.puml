@@ -1,0 +1,30 @@
+@startuml  onTimeUpdate
+
+hide footbox
+
+participant AudioPlayService
+participant GLThread
+participant ProjectRender
+participant MainThread
+
+activate GLThread
+Box
+note right of GLThread: DrawFrame
+GLThread -> AudioPlayService: pts = getCurrentTimeSec()
+GLThread -> GLThread: set_current_time(pts))
+GLThread -> GLThread: mPendingEvent.add(EVENT_TIME_UPDATE)
+GLThread -> ProjectRender: render()
+activate ProjectRender
+deactivate ProjectRender
+deactivate GLThread
+GLThread ->MainThread:foreach(mPendEvents {post(Runable(EVENT_TIME_UPDATE)})
+activate GLThread
+MainThread ->GLThread:pts = getCurrentTime()
+deactivate GLThread
+note over of GLThread: wait(frame_interval)
+activate MainThread
+note right of MainThread: 执行Runable
+MainThread ->MainThread: onTimeUpdate(pts)
+
+
+@enduml

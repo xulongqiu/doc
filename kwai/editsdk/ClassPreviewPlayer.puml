@@ -1,4 +1,6 @@
-@startuml ClassPreviewPlayer
+@startuml
+
+title ClassPreviewPlayer
 
 '!includeurl https://raw.githubusercontent.com/xuanye/plantuml-style-c4/master/core.puml
 '!includeurl https://raw.githubusercontent.com/xuanye/plantuml-style-c4/master/class-diagram-helper.puml
