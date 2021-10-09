@@ -1,0 +1,117 @@
+@startuml tad
+
+title "Track Audio Decode Service Class Diagram"
+
+Class AudioSampleCache {
+
+}
+
+interface AudioSyncFilter {
+    + int init()
+    + void clear()
+    + int process(void* in, size_t in_len, void* out, int out_len)
+}
+
+interface AudioAsyncFilter {
+    + int init()
+    + void clear()
+    + int putSample(void* in, size_t len)
+    + int getSample(void* out)
+}
+
+class ExternalFilter implements AudioSyncFilter {
+
+}
+
+class ResampleFilter implements AudioSyncFilter {
+
+}
+
+class MixerFilter implements AudioSyncFilter {
+    
+}
+
+class VolumeFilter implements AudioSyncFilter {
+
+}
+
+class FadeFilter implements AudioSyncFilter {
+
+}
+
+class ApFilter implements AudioAsyncFilter {
+
+}
+
+class GainFilter implements AudioSyncFilter {
+
+}
+
+class FfmpegDemux {
+
+}
+
+class FfmpegDecoder {
+
+}
+
+class BufferAudioDecoder {
+    shared_ptr<FfmpegDemux> demuxer_
+    shared_ptr<FfmpegDecoder> decoder_
+    shared_ptr<ExternalFilter> external_filter_
+    shared_ptr<ResampleFilter> resample_filter_
+    shared_ptr<MixerFilter> mixer_filter_
+    shared_ptr<ApFilter> ap_filter_
+    shared_ptr<VolumeFilter> volume_filter_
+    shared_ptr<FadeFilter> fade_filter_
+    int init()
+    int seek(double position)
+    int getAudioSample(void* out, size_t count)
+}
+
+FfmpegDemux o-- BufferAudioDecoder
+FfmpegDecoder o-- BufferAudioDecoder
+ExternalFilter o-- BufferAudioDecoder
+ResampleFilter o-- BufferAudioDecoder
+MixerFilter o-- BufferAudioDecoder
+ApFilter o-- BufferAudioDecoder
+VolumeFilter o-- BufferAudioDecoder
+FadeFilter o-- BufferAudioDecoder
+
+
+class SingleTimeLine {
+
+}
+
+Class AudioDecoderManager {
+    vector<SingleTimeLine> timelines_
+    vector<shared_ptr<BufferAudioDecoder>> decoders_
+    shared_ptr<MixerFilter> mixer_filter_
+    shared_ptr<GainFilter> gain_filter_
+    shared_ptr<ApFilter> ap_filter_
+    + int getAudio(int type, int pts)
+}
+
+SingleTimeLine "1..n" o-- AudioDecoderManager
+BufferAudioDecoder "1..n" o-- AudioDecoderManager
+MixerFilter o-- AudioDecoderManager
+GainFilter o-- AudioDecoderManager
+ApFilter o-right- AudioDecoderManager
+
+
+Class TrackAudioDecodeService {
+    shared_ptr<AudioSampleCache> audio_cache_
+    shared_ptr<AudioSampleCache> music_cache_
+    shared_ptr<AudioDecoderManager> decoder_manager_
+    + void start()
+    + void stop()
+    + void seek(double pts)
+    + void setProject()
+    + int getAudio(double& pts, void* out, size_t len)
+    + int getBufferDataSize()
+}
+
+TrackAudioDecodeService -left-o "2" AudioSampleCache
+AudioDecoderManager o-- TrackAudioDecodeService
+
+@enduml
