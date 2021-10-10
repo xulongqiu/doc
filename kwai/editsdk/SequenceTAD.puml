@@ -1,0 +1,34 @@
+@startuml TrackAudioDecodeService
+title "TAD: getAudioSamples"
+
+hide footbox
+
+participant TAD
+participant DecodeManager
+participant BADCache
+participant BufferAudioDecoder
+
+autoactivate on
+TAD -> DecodeManager: getAudioSamples
+DecodeManager -> DecodeManager: checkActivedDecoder
+DecodeManager -> BufferAudioDecoder **: createIfNotExist
+DecodeManager -> BufferAudioDecoder: start
+note right of BufferAudioDecoder: RunLoop
+BufferAudioDecoder -> BufferAudioDecoder: Decode&AudioFilter
+BufferAudioDecoder -> BADCache: queueAudioSamples
+deactivate BADCache
+BufferAudioDecoder -> BADCache: queueAudioSamples
+deactivate BADCache
+deactivate DecodeManager
+DecodeManager -> DecodeManager: checkCachedDecoder
+deactivate DecodeManager
+DecodeManager -> BufferAudioDecoder: getAudioSample
+BufferAudioDecoder -> BADCache: getAudioSamples
+return AudioSamples
+return AudioSamples
+deactivate BufferAudioDecoder
+deactivate BufferAudioDecoder
+return AudioSamples
+
+
+@enduml

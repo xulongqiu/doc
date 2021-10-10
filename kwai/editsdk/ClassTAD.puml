@@ -24,27 +24,28 @@ class ExternalFilter implements AudioSyncFilter {
 }
 
 class ResampleFilter implements AudioSyncFilter {
-
+    TimeMapTable table
 }
 
 class MixerFilter implements AudioSyncFilter {
-    
+    shared_ptr<AudioMixerAp> mixer
 }
 
 class VolumeFilter implements AudioSyncFilter {
-
+    vector<VolumeRange> volume_range_
+    vector<VolumeKeyFrame> volume_key_frames_
 }
 
 class FadeFilter implements AudioSyncFilter {
-
+    FadeInOut parameters_
 }
 
 class ApFilter implements AudioAsyncFilter {
-
+    shared_ptr<AudioProcessor> ap_
 }
 
 class GainFilter implements AudioSyncFilter {
-
+    shared_ptr<AudioGainInterface> gain_impl_
 }
 
 class FfmpegDemux {
