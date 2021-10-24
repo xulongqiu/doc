@@ -12,13 +12,13 @@
 
 | 版本 | 说明 | 发布时间 |备注|
 | :--- | :--- | :--- | :--- |
-|1.0|初始版本|2018-06-14|xulongqiu@xiaomi.com|
-|1.1|修改vpm_audio_config_t|2018-06-15|xulongqiu@xiaomi.com|
-|1.2|增加接口vpm_get_verison_info()获取版本信息 <br> 增加回调processed_data_callback()用于回传处理后的单路数据|2018-07-13|xulongqiu@xiaomi.com|
-|1.3|增加VPM_PARAS_TYPE_VOIP_DATA_SWITCH|2018-10-22|xulongqiu@xiaomi.com|
-|1.4|增加VPM_EVENT_WAKEUP_SUSPECT支持疑似唤醒; 增加VPM_PARAS_TYPE_ASR_LENGTH支持asr辅助判停|2019-01-24|xulongqiu@xiaomi.com|
-|1.5|增加VPM_EVENT_LOCAL_CMD_WORD支持本地热词检测|2020-07-09|xulongqiu@xiaomi.com|
-|1.6|增加VPM_PARAS_TYPE_SLEEP_MODE_SWITCH支持低功耗模式|2020-07-24|xulongqiu@xiaomi.com|
+|1.0|初始版本|2018-06-14|author@corp.com|
+|1.1|修改vpm_audio_config_t|2018-06-15|author@corp.com|
+|1.2|增加接口vpm_get_verison_info()获取版本信息 <br> 增加回调processed_data_callback()用于回传处理后的单路数据|2018-07-13|author@corp.com|
+|1.3|增加VPM_PARAS_TYPE_VOIP_DATA_SWITCH|2018-10-22|author@corp.com|
+|1.4|增加VPM_EVENT_WAKEUP_SUSPECT支持疑似唤醒; 增加VPM_PARAS_TYPE_ASR_LENGTH支持asr辅助判停|2019-01-24|author@corp.com|
+|1.5|增加VPM_EVENT_LOCAL_CMD_WORD支持本地热词检测|2020-07-09|author@corp.com|
+|1.6|增加VPM_PARAS_TYPE_SLEEP_MODE_SWITCH支持低功耗模式|2020-07-24|author@corp.com|
 
 > 协议
 
@@ -110,11 +110,11 @@ asr数据长度不定，就有了分包回传数据的需要
 
 * 四麦克
 
-  ![四麦克](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/vpm_sdk_4mic.png)
+  ![四麦克](http://xx/markdown/assets/images/vpm_sdk_4mic.png)
 
 * 二麦克
 
-  ![两麦克](http://v9.git.n.xiaomi.com/xulongqiu/doc/raw/master/markdown/assets/images/vpm_sdk_2mic.png)
+  ![两麦克](http://xx/markdown/assets/images/vpm_sdk_2mic.png)
 
 **多通道数据组织方式**
 ref|ch1|ch2|...|chn|ref|ch1|ch2|...|chn|ref|ch1|ch2|...|chn
