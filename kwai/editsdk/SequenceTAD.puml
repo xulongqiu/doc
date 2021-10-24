@@ -3,18 +3,27 @@ title "TAD: getAudioSamples"
 
 hide footbox
 
+
+participant AudioSamplesCache
 participant TAD
 participant DecodeManager
 participant BADCache
 participant BufferAudioDecoder
 
+
 autoactivate on
+activate TAD
+note right of TAD: RunLoop
 TAD -> DecodeManager: getAudioSamples
 DecodeManager -> DecodeManager: checkActivedDecoder
-DecodeManager -> BufferAudioDecoder **: createIfNotExist
+DecodeManager -> BufferAudioDecoder **: createIfNotExist(TimelineTrackInfo)
+BufferAudioDecoder -> AudioFilters **: create(TimelineTrackInfo)
 DecodeManager -> BufferAudioDecoder: start
 note right of BufferAudioDecoder: RunLoop
-BufferAudioDecoder -> BufferAudioDecoder: Decode&AudioFilter
+BufferAudioDecoder -> BufferAudioDecoder: Decode
+BufferAudioDecoder -> AudioFilters: process & AsyncProcess
+BufferAudioDecoder -> AudioFilters: getProcessedAudio
+return ProcessedAudio
 BufferAudioDecoder -> BADCache: queueAudioSamples
 deactivate BADCache
 BufferAudioDecoder -> BADCache: queueAudioSamples
@@ -26,9 +35,12 @@ DecodeManager -> BufferAudioDecoder: getAudioSample
 BufferAudioDecoder -> BADCache: getAudioSamples
 return AudioSamples
 return AudioSamples
-deactivate BufferAudioDecoder
-deactivate BufferAudioDecoder
-return AudioSamples
+DecodeManager --> TAD: AudioSamples 
+
+TAD -> TAD: AudioFilter
+deactivate TAD
+TAD -> AudioSamplesCache: queueAudioSampels
+
 
 
 @enduml
