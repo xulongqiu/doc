@@ -1,0 +1,92 @@
+@startuml MemoryStretch
+
+enum MemoryLevel {
+  + kMemoryNormal
+  + kMemoryLow
+}
+
+enum ModuleRunningState {
+    + kStateIdle
+    + KStateBusy
+}
+
+class PreviewSizeConfig {
+  + int max_output_long_edge_
+  + int max_output_short_edge_
+  + PrivatePreviewSizeLimitation preview_size_
+}
+
+class MemoryChangedConfig {
+  + PreviewSizeConfig preview_config_
+}
+
+MemoryChangedConfig o-- PreviewSizeConfig
+
+
+class VideoEditSession {
+    + OnMemoryFreeChangedToLow()
+    + OnMemoryFreeChangedToNormal()
+}
+
+class ResourceManagerClient {
+    + OnMemoryLow(const LowMemoryConfig& config)
+    + OnMemoryNormal(const NormalMemoryConfig& config)
+    + OnCpuLoadingChanged(int percent)
+    + OnKeyModulesIdle()
+    + OnKeyModulesBusy()
+    + PublishKeyModuleStateChanged(const ModuleRunningState& state)
+    + InMemoryLowMode()
+    + IsModuleBusy() final
+    - ModuleRunningState running_state_
+}
+
+ModuleRunningState --* ResourceManagerClient
+
+class ResourceManager {
+    + static GetInstance(): std::shared_ptr<ResourceManager>
+    + Register(ResourcesManagerClient* client)
+    + Unregister(ResourcesManagerClient* client)
+    + PublishKeyModuleStateChanged()
+    + OnMemoryChangedToLow(const MemoryConfig& config)
+    + OnMemoryChangedToNormal(const MemoryConfig& config)
+    + InMemoryLowMode(): boolean
+    + PreviewSizeLimitation(const PrivatePreviewSizeLimitation& limitation)
+
+    - static std::mutex instance_lock_
+    - static std::shared_ptr<ResourceManager> instance_
+}
+
+VideoEditSession ..> ResourceManager: 调用
+
+ResourceManagerClient <--o ResourceManagerImpl: n..1
+
+class ResourceManagerImpl implements ResourceManager {
+    - std::mutex lock_
+    - MemoryLevel memory_level_
+    - std::unique_ptr<EventBus> event_bus_
+    - uint64_t eb_memory_token_
+    - std::map<std::string, ResourceManagerClient*> clients_
+}
+
+ResourceManagerImpl *-- MemoryLevel
+
+class ProjectRender {
+    - OnMemoryLow(const MemoryConfig& config)
+    - OnMemoryNormal(const MemoryConfig& config)
+}
+
+ResourceManagerClient <|-- ProjectRender
+
+class TimelineDecodeService {
+    - OnMemoryLow(const MemoryConfig& config)
+    - OnMemoryNormal(const MemoryConfig& config)
+}
+ResourceManagerClient <|-- TimelineDecodeService
+
+class BufferedVideoDecodeImpl {
+    - OnMemoryLow(const MemoryConfig& config)
+    - OnMemoryNormal(const MemoryConfig& config)
+}
+ResourceManagerClient <|- BufferedVideoDecodeImpl
+
+@enduml

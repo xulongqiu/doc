@@ -1,0 +1,11 @@
+@startuml GameHighlightTask
+
+class FrameExtractorStrategy {
+    IsFinished(): boolean
+    GetNextFramePts(): int64_t
+}
+
+class VideoFrameExtractor {
+
+}
+@enduml

@@ -1,0 +1,38 @@
+@startuml TrackAudioDecodeService
+title "LowMemory"
+
+hide footbox
+
+participant VideoEditorSession
+participant EventBus
+participant PreviewPlayer
+
+VideoEditorSession -> EventBus**:new
+
+VideoEditorSession -> PreviewPlayer**: create(seesion, memory_mode)
+activate PreviewPlayer
+PreviewPlayer -> ProjectRender**: create(seesion, memory_mode)
+PreviewPlayer -> TimelineDecodeService**: create(seesion, memory_mode)
+PreviewPlayer -> EventBus: Subscribe("rm.memory.low")
+deactivate PreviewPlayer
+
+VideoEditorSession -> EventBus: PublishAsync("rm.memory.low")
+activate EventBus
+activate VideoEditorSession
+deactivate VideoEditorSession
+EventBus -> PreviewPlayer: OnMemroyLow()
+deactivate EventBus
+activate PreviewPlayer
+PreviewPlayer -> ProjectRender: OnMemoryLow()
+activate ProjectRender
+ProjectRender -> ProjectRender: preview_size_limitation_
+ProjectRender -> ProjectRender: ReleaseCachedTextures
+ProjectRender -> ProjectRender: ShaderProgramPool::color_filter.clear
+deactivate ProjectRender
+PreviewPlayer -> TimelineDecodeService: OnMemroyLow()
+activate TimelineDecodeService
+note left of TimelineDecodeService: thread_->post({\ndecode_timeline_manager_.onLowMemory()\ntexure_pool->ReleaseCachedTextures()\n})
+
+PreviewPlayer -> VideoEditorSession: OnMemroyShrinkFinished()
+
+@enduml

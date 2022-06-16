@@ -1,0 +1,43 @@
+@startuml CalssGameTypeCheck
+
+class YkitGameTypeRunner {
+    + processFrame(YkitFrame* frame)
+    + ykit::Any getResult()
+
+    ykit_runner_: std::shared_ptr<ykit::YKitRunner>
+}
+
+
+class GameTypeCheckAlgo implements AlgorithmFilterer {
+
+    + Init(Error* error)
+    + SetDecodeTrack(const DecodeTrack& decode_track)
+    + ProcessFrame()
+    + Stop()
+
+    game_check_runner_: std::shared_ptr<YkitGameTypeRunner>
+}
+GameTypeCheckAlgo o-- YkitGameTypeRunner
+
+
+class VideoAlgorithmTask {
+  on_progress_callback_: std::function<void (double)> 
+  on_finished_callback_: std::function<void (double)> 
+  on_error_callback_: std::function<void (double)> 
+
+  filters_:std::vector<std::shared_ptr<AlgorithmFilter>>
+}
+
+class GameTypeCheckTask {
+    video_algo_task: std::shared_ptr<VideoAlgorithmTask>
+    game_check_algo_filter: std::shared_ptr<GameTypeCheckAlgo>
+
+    + start()
+    + cancel()
+}
+
+GameTypeCheckTask o-- VideoAlgorithmTask
+VideoAlgorithmTask o-- GameTypeCheckAlgo
+
+
+@enduml
