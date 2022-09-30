@@ -1,0 +1,56 @@
+@startuml "EditorGameShootingTask"
+
+class EditorGameShootingTask {
+    game_shooting_audio_filter_: std::shared_ptr<GameShootingAudioFilter>
+    audio_task_: std::shared_ptr<AudioAlgorithmTask>
+    game_shooting_video_filter_: std::shared_ptr<GameShootingVideoFilter>
+    video_task_: std::shared_ptr<VideoAlgorithmTask>
+    on_progress_callback_
+    on_finished_callback_
+    on_error_callback_
+
+    + Start(): int
+    + Cancel(): void
+    + Suspend(): void
+    + Resume(): void
+    + SetOnProgressCallback(std::function <void (double)> progress): void
+    + SetOnFinishedCallback(std::function<void (void)> finish): void
+    + SetOnErrorCallback(std::function<void (Error)> error): void
+    
+    - StepAudioHandle()
+    - StepVideoHandle()
+}
+
+interface AlgorithmFilter
+class GameShootingAudioFilter {
+    + GameShootingAudioFilter(std::string model, GameHighlightGameType type)
+    + Init() override : void
+    + Flush() override : void
+    + Stop() override : void
+    + ProcessFrame(std::shared_ptr<AudioFrame> frame)
+    + GetResult(): std::vector<GameShootingEvent>
+    - ConvertAudioFrameToYkitFrame(AudioFrame* frame, std::shared_ptr<ykit::YKitFrame> out_frame): bool
+    ykit_runner_: std::shared_ptr<ykit::YKitRunner>
+}
+
+class GameShootingVideoFilter {
+    + GameShootingVideoFilter(std::vector<GameShootingEvent> events, std::string model, GameHighlightGameType type)
+    + Init() override : void
+    + Flush() override : void
+    + Stop() override : void
+    + ProcessFrame(std::shared_ptr<VideoFrame> frame)
+    + GetResult(): std::vector<GameShootingEvent>
+    - ConvertAVFrameToYkitFrame(AVFrame* frame, std::shared_ptr<ykit::YKitFrame> out_frame): bool
+    ykit_runner_: std::shared_ptr<ykit::YKitRunner>
+}
+
+GameShootingAudioFilter -left-> AlgorithmFilter
+GameShootingVideoFilter -right-> AlgorithmFilter
+EditorGameShootingTask *-down- GameShootingAudioFilter
+EditorGameShootingTask *-left- GameShootingVideoFilter
+
+
+
+
+
+@enduml
